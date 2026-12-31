@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/lupnex-domain",
+    "crates/lupnex-protocol",
+    "crates/lupnex-crypto",
+    "crates/lupnex-core",
+    "crates/lupnex-store",
+    "tools/lupnex-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.80"
+
+[workspace.dependencies]
+thiserror = "2.0"
+snow = "0.9"
+rusqlite = { version = "0.32", features = ["bundled"] }
+lupnex-domain = { path = "crates/lupnex-domain" }
+lupnex-protocol = { path = "crates/lupnex-protocol" }
+lupnex-crypto = { path = "crates/lupnex-crypto" }
+lupnex-core = { path = "crates/lupnex-core" }

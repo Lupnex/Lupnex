@@ -1,0 +1,9 @@
+[package]
+name = "lupnex-crypto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+snow.workspace = true
+thiserror.workspace = true

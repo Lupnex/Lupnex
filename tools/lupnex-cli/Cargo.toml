@@ -1,0 +1,8 @@
+[package]
+name = "lupnex-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+lupnex-protocol.workspace = true
