@@ -17,7 +17,7 @@ rust-version = "1.80"
 
 [workspace.dependencies]
 thiserror = "2.0"
-snow = "0.9"
+snow = "0.10"
 rusqlite = { version = "0.32", features = ["bundled"] }
 lupnex-domain = { path = "crates/lupnex-domain" }
 lupnex-protocol = { path = "crates/lupnex-protocol" }
