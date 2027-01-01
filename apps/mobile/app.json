@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "LUPNEX",
+    "slug": "lupnex",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "lupnex",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lupnex.app",
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "O LUPNEX usa Bluetooth para conversar com aparelhos próximos, sem internet.",
+        "NSMicrophoneUsageDescription": "O LUPNEX usa o microfone para walkie-talkie e chamadas Bluetooth, sem internet.",
+        "UIBackgroundModes": [
+          "bluetooth-central",
+          "bluetooth-peripheral",
+          "audio"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.lupnex.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0d1117",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "./plugins/withReleaseBuild.js"
+    ]
+  }
+}

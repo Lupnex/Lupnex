@@ -4,9 +4,10 @@ Este repositório é um protótipo em desenvolvimento. Não o trate como canal s
 
 ## Situação atual
 
-- O crate Rust `lupnex-crypto` implementa uma sessão Noise XX de demonstração para streams `Read + Write`.
-- O app Android ainda não integra esse crate. Seu transporte RFCOMM depende do pareamento e da criptografia de enlace Bluetooth fornecida pelo sistema, sem garantia de proteção ponta a ponta entre aplicações.
-- Identidades persistentes, rotação de pseudônimos, SAS confirmado pelo usuário e proteção de dados locais no Android ainda não estão implementados.
+- O app Expo integra Noise XX (TypeScript, @noble): texto, controle e voz são cifrados ponta a ponta, com SAS de 6 dígitos e trava de confirmação — sem confirmar, nada trafega e texto puro é recusado (sem downgrade).
+- Identidade Noise persistente no SecureStore (Keystore/Keychain), TOFU da chave estática do peer com alerta de mudança, histórico e fila offline locais.
+- O crate Rust `lupnex-crypto` segue como referência de protocolo.
+- Ainda não resolvidos: rotação de pseudônimo no advertising, revisão externa, teste em aparelhos físicos e compilação iOS.
 
 ## Reportar vulnerabilidade
 

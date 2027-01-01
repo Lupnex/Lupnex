@@ -1,6 +1,6 @@
 # ADR-0001 — Core Rust e shell Android nativo
 
-- Status: Accepted for prototype; review after PTT spike
+- Status: Superseded by ADR-0004 (Expo/React Native + módulo nativo próprio) em 2026-12-31 — conteúdo preservado como registro histórico
 - Data: 2026-12-31
 - Decisores: time Lupnex
 

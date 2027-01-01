@@ -15,3 +15,13 @@ local.properties
 Thumbs.db
 *.log
 .env
+
+# Node / Expo
+node_modules/
+.expo/
+
+# Artefatos locais
+*.apk
+node_modules.partial*/
+
+*.pid

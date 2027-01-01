@@ -49,3 +49,13 @@ O payload tem `len` bytes. O máximo teórico do campo é 65.535 bytes; o shell 
 ## Compatibilidade
 
 O Kotlin `LnxFrameCodec` espelha o header e os limites usados pelo app Android. Mudanças nesse codec exigem teste de paridade Rust/Kotlin.
+
+## Extensões implementadas no app Expo
+
+- CTRL (stream 0): JSON `floor-request/grant/denied/release`,
+  `call-invite/accept/decline/end`, `noise-handshake`, `ack`.
+- AUDIO (stream 2, flag PRIORITY): IMA ADPCM 16 kHz mono, frame de 20 ms =
+  160 bytes. Codec de etapa; Opus é evolução planejada.
+- RELAY (stream 1): envelope JSON `{origin, sequence, ttl, inner(base64)}`
+  para mesh de texto com dedup e store-and-forward.
+- TEXT com flag ENCRYPTED: payload é ciphertext Noise XX.
