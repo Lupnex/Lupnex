@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- CI: GIT_DEFAULT_HASH=sha256 nos steps de checkout (repo SHA-256; actions/checkout v4 inicializava SHA-1 e o fetch falhava).
+
 ### Added
 - Segurança fechada: sem downgrade (texto/controle em claro recusados), SAS com trava de confirmação, controle autenticado dentro do Noise, voz E2E ChaCha20-Poly1305 (Android Kotlin + iOS Swift), identidade Noise persistente (SecureStore/Keychain) com TOFU.
 - Reconexão automática com backoff, histórico e fila offline persistidos, L2CAP acessível pela UI (PSM), nível de áudio na tela, mesh pela UI, audio focus/modo comunicação/roteamento, jitter ~240 ms com PLC.
