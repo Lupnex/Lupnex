@@ -43,7 +43,13 @@ impl Message {
                 max: MAX_MESSAGE_BYTES,
             });
         }
-        Ok(Self { id, sender, recipient, body, created_at_ms })
+        Ok(Self {
+            id,
+            sender,
+            recipient,
+            body,
+            created_at_ms,
+        })
     }
 }
 

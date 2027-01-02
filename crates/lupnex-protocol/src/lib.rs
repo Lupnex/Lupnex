@@ -64,7 +64,7 @@ impl Frame {
     }
 
     pub fn text(sequence: u16, text: &str) -> Result<Self, FrameError> {
-        let mut frame = Self::new(FrameType::Text, sequence, text.as_bytes().to_vec())?;
+        let frame = Self::new(FrameType::Text, sequence, text.as_bytes().to_vec())?;
         Ok(frame)
     }
 
@@ -96,7 +96,10 @@ impl Frame {
         let payload_len = u16::from_le_bytes([bytes[6], bytes[7]]) as usize;
         let expected = HEADER_LEN + payload_len;
         if bytes.len() != expected {
-            return Err(FrameError::LengthMismatch { expected, actual: bytes.len() });
+            return Err(FrameError::LengthMismatch {
+                expected,
+                actual: bytes.len(),
+            });
         }
         Ok(Self {
             frame_type,
@@ -149,20 +152,29 @@ mod tests {
 
     #[test]
     fn rejects_short_header() {
-        assert_eq!(Frame::decode(&[0, 1, 2]), Err(FrameError::TruncatedHeader(3)));
+        assert_eq!(
+            Frame::decode(&[0, 1, 2]),
+            Err(FrameError::TruncatedHeader(3))
+        );
     }
 
     #[test]
     fn rejects_wrong_payload_length() {
         let mut bytes = Frame::text(1, "oi").unwrap().encode().unwrap();
         bytes.pop();
-        assert!(matches!(Frame::decode(&bytes), Err(FrameError::LengthMismatch { .. })));
+        assert!(matches!(
+            Frame::decode(&bytes),
+            Err(FrameError::LengthMismatch { .. })
+        ));
     }
 
     #[test]
     fn rejects_unknown_version() {
         let mut bytes = Frame::text(1, "oi").unwrap().encode().unwrap();
         bytes[0] = (2 << 4) | 1;
-        assert_eq!(Frame::decode(&bytes), Err(FrameError::UnsupportedVersion(2)));
+        assert_eq!(
+            Frame::decode(&bytes),
+            Err(FrameError::UnsupportedVersion(2))
+        );
     }
 }

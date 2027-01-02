@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- Rust: cargo fmt aplicado, mut desnecessario removido e chave estatica local gerada no handshake Noise XX (sem ela o teste falhava com Prereq(LocalPrivateKey)).
 - CI: GIT_DEFAULT_HASH=sha256 nos steps de checkout (repo SHA-256; actions/checkout v4 inicializava SHA-1 e o fetch falhava).
 
 ### Added
@@ -23,6 +24,7 @@
 - 28 testes TS no host, typecheck limpo.
 
 ### Fixed
+- Rust: cargo fmt aplicado, mut desnecessario removido e chave estatica local gerada no handshake Noise XX (sem ela o teste falhava com Prereq(LocalPrivateKey)).
 - Auditoria 2027-01-01 (7 riscos prioritários, código + build; **não testado em aparelho físico**):
   1. Envio serial com ordem no RFCOMM e no BLE/L2CAP (fila de uma thread só por transporte).
   2. BLE só emite "conectado" após o CCCD: servidor aguarda a assinatura do cliente e cliente aguarda a confirmação da escrita do CCCD; controle de fluxo GATT conferindo retorno e confirmação de cada chunk (write com resposta/notify), sem descarte silencioso; dica da UI corrigida (um lado "Aguardar BLE", outro procura/conecta).

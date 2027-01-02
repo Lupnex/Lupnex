@@ -3,7 +3,7 @@
 //! Este crate ainda não está ligado ao app Android. A verificação SAS precisa ser
 //! apresentada e confirmada pela UI antes de confiar no peer em uma integração real.
 
-use snow::{Builder, params::NoiseParams, TransportState};
+use snow::{params::NoiseParams, Builder, TransportState};
 use std::io::{Read, Write};
 use thiserror::Error;
 
@@ -49,8 +49,14 @@ pub struct NoiseXX;
 impl NoiseXX {
     /// Executa os três voos Noise XX como iniciador em um stream bidirecional.
     pub fn initiate<S: Read + Write>(stream: &mut S) -> Result<NoiseSession, CryptoError> {
-        let params: NoiseParams = NOISE_PATTERN.parse().map_err(|_| CryptoError::InvalidPattern)?;
-        let mut handshake = Builder::new(params).build_initiator()?;
+        let params: NoiseParams = NOISE_PATTERN
+            .parse()
+            .map_err(|_| CryptoError::InvalidPattern)?;
+        let builder = Builder::new(params);
+        let keypair = builder.generate_keypair()?;
+        let mut handshake = builder
+            .local_private_key(&keypair.private)
+            .build_initiator()?;
         let mut buffer = vec![0_u8; MAX_HANDSHAKE_PACKET];
         let written = handshake.write_message(&[], &mut buffer)?;
         write_packet(stream, &buffer[..written])?;
@@ -64,13 +70,22 @@ impl NoiseXX {
 
         let handshake_hash = handshake.get_handshake_hash().to_vec();
         let transport = handshake.into_transport_mode()?;
-        Ok(NoiseSession { transport, handshake_hash })
+        Ok(NoiseSession {
+            transport,
+            handshake_hash,
+        })
     }
 
     /// Executa os três voos Noise XX como respondente em um stream bidirecional.
     pub fn respond<S: Read + Write>(stream: &mut S) -> Result<NoiseSession, CryptoError> {
-        let params: NoiseParams = NOISE_PATTERN.parse().map_err(|_| CryptoError::InvalidPattern)?;
-        let mut handshake = Builder::new(params).build_responder()?;
+        let params: NoiseParams = NOISE_PATTERN
+            .parse()
+            .map_err(|_| CryptoError::InvalidPattern)?;
+        let builder = Builder::new(params);
+        let keypair = builder.generate_keypair()?;
+        let mut handshake = builder
+            .local_private_key(&keypair.private)
+            .build_responder()?;
         let first = read_packet(stream)?;
         let mut payload = vec![0_u8; MAX_HANDSHAKE_PACKET];
         handshake.read_message(&first, &mut payload)?;
@@ -84,7 +99,10 @@ impl NoiseXX {
 
         let handshake_hash = handshake.get_handshake_hash().to_vec();
         let transport = handshake.into_transport_mode()?;
-        Ok(NoiseSession { transport, handshake_hash })
+        Ok(NoiseSession {
+            transport,
+            handshake_hash,
+        })
     }
 }
 

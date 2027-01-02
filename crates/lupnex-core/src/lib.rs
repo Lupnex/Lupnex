@@ -37,7 +37,13 @@ where
     I: MessageIdPort,
 {
     pub fn new(transport: T, store: S, clock: C, ids: I, local_peer: PeerId) -> Self {
-        Self { transport, store, clock, ids, local_peer }
+        Self {
+            transport,
+            store,
+            clock,
+            ids,
+            local_peer,
+        }
     }
 
     pub fn execute(&self, peer: PeerId, body: String) -> Result<Message, UseCaseError> {

@@ -1,5 +1,10 @@
 use lupnex_protocol::{Frame, FrameType, HEADER_LEN};
-use std::{env, io::{self, Read, Write}, net::{TcpListener, TcpStream}, process};
+use std::{
+    env,
+    io::{self, Read, Write},
+    net::{TcpListener, TcpStream},
+    process,
+};
 
 fn main() {
     if let Err(error) = run() {
@@ -14,7 +19,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         Some("listen") => listen(args.get(2).map(String::as_str).unwrap_or("127.0.0.1:7000")),
         Some("send") if args.len() >= 4 => send(&args[2], &args[3..].join(" ")),
         _ => {
-            eprintln!("Uso:\n  lupnex-cli listen [host:porta]\n  lupnex-cli send <host:porta> <mensagem>");
+            eprintln!(
+                "Uso:\n  lupnex-cli listen [host:porta]\n  lupnex-cli send <host:porta> <mensagem>"
+            );
             Ok(())
         }
     }
@@ -22,13 +29,20 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 
 fn listen(address: &str) -> Result<(), Box<dyn std::error::Error>> {
     let listener = TcpListener::bind(address)?;
-    println!("LUPNEX TCP harness escutando em {address} (somente desenvolvimento; sem criptografia)");
+    println!(
+        "LUPNEX TCP harness escutando em {address} (somente desenvolvimento; sem criptografia)"
+    );
     for incoming in listener.incoming() {
         let mut stream = incoming?;
         match read_frame(&mut stream) {
             Ok(bytes) => match Frame::decode(&bytes) {
                 Ok(frame) if frame.frame_type == FrameType::Text => {
-                    println!("peer={} seq={} texto={}", stream.peer_addr()?, frame.sequence, frame.text_body()?);
+                    println!(
+                        "peer={} seq={} texto={}",
+                        stream.peer_addr()?,
+                        frame.sequence,
+                        frame.text_body()?
+                    );
                 }
                 Ok(frame) => println!("frame recebido: {:?}", frame.frame_type),
                 Err(error) => eprintln!("frame inválido: {error}"),
@@ -45,7 +59,10 @@ fn send(address: &str, message: &str) -> Result<(), Box<dyn std::error::Error>> 
     let mut stream = TcpStream::connect(address)?;
     stream.write_all(&bytes)?;
     stream.flush()?;
-    println!("frame enviado para {address} ({} bytes; plaintext)", bytes.len());
+    println!(
+        "frame enviado para {address} ({} bytes; plaintext)",
+        bytes.len()
+    );
     Ok(())
 }
 

@@ -31,57 +31,91 @@ impl SqliteMessageStore {
             );
             CREATE INDEX IF NOT EXISTS idx_messages_recipient ON messages(recipient);",
         )?;
-        Ok(Self { connection: Mutex::new(connection) })
+        Ok(Self {
+            connection: Mutex::new(connection),
+        })
     }
 }
 
 impl MessageStorePort for SqliteMessageStore {
     fn save(&self, message: &Message) -> Result<(), PortError> {
-        let id = i64::try_from(message.id).map_err(|_| PortError("id fora do intervalo SQLite".into()))?;
+        let id = i64::try_from(message.id)
+            .map_err(|_| PortError("id fora do intervalo SQLite".into()))?;
         let created_at = i64::try_from(message.created_at_ms)
             .map_err(|_| PortError("timestamp fora do intervalo SQLite".into()))?;
         let recipient = message.recipient.map(|peer| peer.as_bytes().to_vec());
-        let connection = self.connection.lock().map_err(|_| PortError("mutex SQLite envenenado".into()))?;
-        connection.execute(
-            "INSERT OR REPLACE INTO messages (id, sender, recipient, body, created_at_ms)
+        let connection = self
+            .connection
+            .lock()
+            .map_err(|_| PortError("mutex SQLite envenenado".into()))?;
+        connection
+            .execute(
+                "INSERT OR REPLACE INTO messages (id, sender, recipient, body, created_at_ms)
              VALUES (?1, ?2, ?3, ?4, ?5)",
-            params![id, message.sender.as_bytes().as_slice(), recipient, message.body, created_at],
-        ).map_err(|error| PortError(error.to_string()))?;
+                params![
+                    id,
+                    message.sender.as_bytes().as_slice(),
+                    recipient,
+                    message.body,
+                    created_at
+                ],
+            )
+            .map_err(|error| PortError(error.to_string()))?;
         Ok(())
     }
 
     fn list_for_peer(&self, peer: PeerId) -> Result<Vec<Message>, PortError> {
-        let connection = self.connection.lock().map_err(|_| PortError("mutex SQLite envenenado".into()))?;
-        let mut statement = connection.prepare(
-            "SELECT id, sender, recipient, body, created_at_ms
+        let connection = self
+            .connection
+            .lock()
+            .map_err(|_| PortError("mutex SQLite envenenado".into()))?;
+        let mut statement = connection
+            .prepare(
+                "SELECT id, sender, recipient, body, created_at_ms
              FROM messages WHERE recipient = ?1 OR sender = ?1 ORDER BY created_at_ms ASC",
-        ).map_err(|error| PortError(error.to_string()))?;
-        let rows = statement.query_map(params![peer.as_bytes().as_slice()], |row| {
-            let sender: Vec<u8> = row.get(1)?;
-            let recipient: Option<Vec<u8>> = row.get(2)?;
-            let sender_array: [u8; 16] = sender.try_into().map_err(|_| {
-                rusqlite::Error::FromSqlConversionFailure(
-                    1, rusqlite::types::Type::Blob,
-                    Box::new(std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid sender id")),
-                )
-            })?;
-            let recipient = recipient.map(|bytes| {
-                <[u8; 16]>::try_from(bytes).map(PeerId::from_bytes).map_err(|_| {
+            )
+            .map_err(|error| PortError(error.to_string()))?;
+        let rows = statement
+            .query_map(params![peer.as_bytes().as_slice()], |row| {
+                let sender: Vec<u8> = row.get(1)?;
+                let recipient: Option<Vec<u8>> = row.get(2)?;
+                let sender_array: [u8; 16] = sender.try_into().map_err(|_| {
                     rusqlite::Error::FromSqlConversionFailure(
-                        2, rusqlite::types::Type::Blob,
-                        Box::new(std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid recipient id")),
+                        1,
+                        rusqlite::types::Type::Blob,
+                        Box::new(std::io::Error::new(
+                            std::io::ErrorKind::InvalidData,
+                            "invalid sender id",
+                        )),
                     )
+                })?;
+                let recipient = recipient
+                    .map(|bytes| {
+                        <[u8; 16]>::try_from(bytes)
+                            .map(PeerId::from_bytes)
+                            .map_err(|_| {
+                                rusqlite::Error::FromSqlConversionFailure(
+                                    2,
+                                    rusqlite::types::Type::Blob,
+                                    Box::new(std::io::Error::new(
+                                        std::io::ErrorKind::InvalidData,
+                                        "invalid recipient id",
+                                    )),
+                                )
+                            })
+                    })
+                    .transpose()?;
+                Ok(Message {
+                    id: row.get::<_, i64>(0)? as u64,
+                    sender: PeerId::from_bytes(sender_array),
+                    recipient,
+                    body: row.get(3)?,
+                    created_at_ms: row.get::<_, i64>(4)? as u64,
                 })
-            }).transpose()?;
-            Ok(Message {
-                id: row.get::<_, i64>(0)? as u64,
-                sender: PeerId::from_bytes(sender_array),
-                recipient,
-                body: row.get(3)?,
-                created_at_ms: row.get::<_, i64>(4)? as u64,
             })
-        }).map_err(|error| PortError(error.to_string()))?;
-        rows.collect::<Result<Vec<_>, _>>().map_err(|error| PortError(error.to_string()))
+            .map_err(|error| PortError(error.to_string()))?;
+        rows.collect::<Result<Vec<_>, _>>()
+            .map_err(|error| PortError(error.to_string()))
     }
 }
 
